@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/history/presentation/pages/my_history_page.dart';
-import '../../features/map/presentation/pages/map_page.dart';
-import '../../features/map/presentation/pages/report_list_page.dart';
-import '../../features/map/presentation/widgets/report_confirmation_section.dart';
-import '../../features/report/presentation/pages/create_report_page.dart';
-import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../views/history/my_history_view.dart';
+import '../../views/list/report_list_view.dart';
+import '../../views/map/map_view.dart';
+import '../../views/report/create_report_view.dart';
+import '../../views/settings/settings_view.dart';
 
-final appRouterProvider = Provider<GoRouter>((ref) {
+/// Membuat konfigurasi navigasi GoRouter aplikasi PetaBanjir.
+GoRouter createAppRouter({
+  bool showMapTiles = true,
+  String initialLocation = '/',
+}) {
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: initialLocation,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -22,10 +24,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (context, state) => MapPage(
-                  confirmationBuilder: (report) =>
-                      ReportConfirmationSection(report: report),
-                ),
+                builder: (_, _) => MapView(showTiles: showMapTiles),
               ),
             ],
           ),
@@ -33,10 +32,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/list',
-                builder: (context, state) => ReportListPage(
-                  confirmationBuilder: (report) =>
-                      ReportConfirmationSection(report: report),
-                ),
+                builder: (_, _) => const ReportListView(),
               ),
             ],
           ),
@@ -44,7 +40,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/history',
-                builder: (context, state) => const MyHistoryPage(),
+                builder: (_, _) => const MyHistoryView(),
               ),
             ],
           ),
@@ -52,7 +48,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/settings',
-                builder: (context, state) => const SettingsPage(),
+                builder: (_, _) => const SettingsView(),
               ),
             ],
           ),
@@ -60,11 +56,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/report',
-        builder: (context, state) => const CreateReportPage(),
+        builder: (_, _) => CreateReportView(showTiles: showMapTiles),
       ),
     ],
   );
-});
+}
 
 class _MainNavShell extends StatelessWidget {
   const _MainNavShell({required this.navigationShell});
@@ -73,46 +69,57 @@ class _MainNavShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .65))),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 22, offset: const Offset(0, -7))],
+          color: colors.surface,
+          border: Border(
+            top: BorderSide(
+              color: colors.outlineVariant.withValues(alpha: .65),
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .06),
+              blurRadius: 22,
+              offset: const Offset(0, -7),
+            ),
+          ],
         ),
         child: NavigationBar(
-        height: 76,
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Beranda',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.list_alt_outlined),
-            selectedIcon: Icon(Icons.list_alt_rounded),
-            label: 'Daftar',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history_rounded),
-            label: 'Riwayat',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Pengaturan',
-          ),
-        ],
-      ),
+          height: 76,
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: (index) {
+            navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            );
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Beranda',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.list_alt_outlined),
+              selectedIcon: Icon(Icons.list_alt_rounded),
+              label: 'Daftar',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history_rounded),
+              label: 'Riwayat',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings_rounded),
+              label: 'Pengaturan',
+            ),
+          ],
+        ),
       ),
     );
   }

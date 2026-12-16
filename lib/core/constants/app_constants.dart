@@ -1,6 +1,6 @@
 import 'package:latlong2/latlong.dart';
 
-/// Konstanta domain dan UI aplikasi PetaBanjir.
+/// Konstanta domain dan konfigurasi aplikasi PetaBanjir.
 class AppConstants {
   const AppConstants._();
 
@@ -18,8 +18,12 @@ class AppConstants {
   static const int moderateMaxCm = 70;
   static const int maxWaterLevelCm = 250;
 
-  /// Aturan kedaluwarsa dan verifikasi laporan.
+  /// Aturan kedaluwarsa, geofencing, geolocation stream, pagination, & cache TTL.
   static const Duration reportAutoExpireDuration = Duration(hours: 24);
+  static const Duration reportsCacheTtl = Duration(minutes: 5);
+  static const double geofenceRadiusMeters = 500.0;
+  static const int locationDistanceFilterMeters = 25;
+  static const int defaultPageSize = 10;
   static const int autoRecedeThreshold = 3;
 
   /// Batas foto laporan.
@@ -36,7 +40,9 @@ class AppConstants {
   static const String prefThemeMode = 'pref_theme_mode';
   static const String prefLocaleCode = 'pref_locale_code';
   static const String prefCachedReports = 'pref_cached_reports_v1';
+  static const String prefCachedReportsAt = 'pref_cached_reports_at_v1';
   static const String prefShowHeatmap = 'pref_show_heatmap';
   static const String prefAlertsEnabled = 'pref_alerts_enabled';
   static const String prefAlertTopic = 'pref_alert_topic';
+  static const String prefNotificationHistory = 'pref_notification_history_v1';
 }

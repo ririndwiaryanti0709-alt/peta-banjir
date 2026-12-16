@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Check max 300 lines per lib file
+      - name: Check MVVM boundary & max 300 lines per lib file
         run: |
           over=0
           while IFS= read -r file; do
@@ -39,6 +39,10 @@ jobs:
               over=1
             fi
           done < <(find lib -name "*.dart")
+          if grep -rn "package:flutter/material.dart" lib/models lib/viewmodels; then
+            echo "::error::ViewModels and Models must not import material.dart"
+            over=1
+          fi
           exit $over
 
       - name: Run flutter analyze
